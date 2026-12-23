@@ -1,0 +1,39 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { Card, Row, Screen, State, T } from '../../components/ui';
+import { day, label } from '../../lib/format';
+import { q, supabase } from '../../lib/supabase';
+import { c } from '../../lib/theme';
+import { useLoad } from '../../lib/useLoad';
+
+const steps = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered'];
+
+export default function Track() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const load = useLoad(async () => ({
+    o: await q<any>(supabase.from('orders').select('order_no,status,estimated_min,estimated_max').eq('id', id).single()),
+    events: await q<any[]>(supabase.from('order_events').select('status,created_at').eq('order_id', id).order('created_at')),
+  }), [id]);
+  useEffect(() => { const t = setInterval(load.reload, 30000); return () => clearInterval(t); }, [load.reload]);
+  return (
+    <Screen>
+      <State {...load}>{({ o, events }) => {
+        const closed = o.status === 'cancelled' || o.status === 'refunded';
+        const shown = closed ? events.map((e) => e.status) : steps;
+        return <>
+          <Card><T v="h2">Order #{o.order_no}: {label(o.status)}</T>
+            {!closed && o.status !== 'delivered' && <T v="muted">Expected {day(o.estimated_min)} – {day(o.estimated_max)}</T>}</Card>
+          <Card>{shown.map((s: string) => {
+            const e = events.find((x) => x.status === s);
+            return <Row key={s} style={{ justifyContent: 'flex-start', minHeight: 44 }}>
+              <Ionicons name={e ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={e ? c.gold : c.line} />
+              <View><T v={e ? 'bold' : 'muted'}>{label(s)}</T>{e && <T v="muted">{new Date(e.created_at).toLocaleString()}</T>}</View>
+            </Row>;
+          })}</Card>
+        </>;
+      }}</State>
+    </Screen>
+  );
+}

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#0B0B0B"/><g transform="translate(512 512) scale(1.0) translate(-512 -512)" fill="none" stroke="#C9A24B">
+<path d="M512 92 L876 302 V722 L512 932 L148 722 V302 Z" stroke-width="22"/>
+<path d="M512 138 L836 325 V699 L512 886 L188 699 V325 Z" stroke-width="4"/>
+<text x="512" y="600" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-size="250" font-weight="bold" fill="#C9A24B" stroke="none" letter-spacing="6">HAV</text></g></svg>
