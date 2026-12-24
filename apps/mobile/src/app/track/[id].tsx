@@ -25,7 +25,7 @@ export default function Track() {
         const shown = closed ? events.map((e) => e.status) : steps;
         return <>
           <Card><T v="h2">{tr('Order #{n}', { n: o.order_no })}: {label(o.status)}</T>
-            {!closed && o.status !== 'delivered' && <T v="muted">{tr('Expected {from} – {to}', { from: day(o.estimated_min), to: day(o.estimated_max) })}</T>}</Card>
+            {!closed && o.status !== 'delivered' && !!o.estimated_max && <T v="muted">{tr('Expected {from} – {to}', { from: day(o.estimated_min), to: day(o.estimated_max) })}</T>}</Card>
           <Card>{shown.map((s: string) => {
             const e = events.find((x) => x.status === s);
             return <Row key={s} style={{ justifyContent: 'flex-start', minHeight: 44 }}>

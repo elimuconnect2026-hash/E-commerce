@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { FimiPay } from '../../components/FimiPay';
 import { Summary } from '../../components/Summary';
 import { Button, Card, confirm, Input, notify, Row, Screen, State, T } from '../../components/ui';
 import { day, label, money } from '../../lib/format';
@@ -38,6 +39,8 @@ export default function OrderDetails() {
               }} />
             </>}
           </Card>
+          {open && o.payment_kind === 'mobile_money' && o.payment_status !== 'paid' && o.payment_status !== 'refunded' &&
+            <FimiPay orderId={o.id} phone={a.phone ?? ''} onPaid={load.reload} />}
           {open && <Card>
             <T v="h2">Cancel order</T>
             {o.cancel_requested_at ? <T v="muted">Cancellation requested. Our team will review it.</T> : <>

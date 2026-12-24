@@ -43,7 +43,7 @@ export default function Checkout() {
           {d.address && !d.quote.delivery_options.length && <T v="error">Delivery is not yet configured for this address. Please contact support.</T>}
           <Chips value={d.method?.method_id} options={d.quote.delivery_options.map((o) => ({ value: o.method_id, label: `${o.name} · ${Number(o.fee) ? money(o.fee, d.quote.currency) : tr('Free')}` }))}
             onChange={(v) => setCheckout({ methodId: v })} />
-          {d.method && <T v="muted">{tr('Estimated {days} day(s).', { days: d.method.min_days === d.method.max_days ? d.method.max_days : `${d.method.min_days}–${d.method.max_days}` })} {d.method.description}</T>}
+          {d.method && <T v="muted">{d.method.max_days > 0 ? tr('Estimated {days} day(s).', { days: d.method.min_days === d.method.max_days ? d.method.max_days : `${d.method.min_days}–${d.method.max_days}` }) : ''} {d.method.description}</T>}
         </Card>
         <Card>
           <Row><T v="h2">Payment</T><Button kind="link" title={d.payment ? 'Change' : 'Choose'} onPress={() => router.push('/payment')} /></Row>

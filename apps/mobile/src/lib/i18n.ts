@@ -4,6 +4,11 @@ export const setCurrentLang = (l: Lang) => { current = l; };
 
 /** English text is the key. Anything not listed here (for example product names) is shown unchanged. */
 const sw: Record<string, string> = {
+  // FimiPay
+  'Payment history': 'Historia ya malipo', 'You have no payments yet.': 'Bado huna malipo.', 'Pay now by phone (FimiPay)': 'Lipa sasa kwa simu (FimiPay)',
+  'Test mode: no real money is taken.': 'Hali ya majaribio: pesa halisi haikatwi.', 'Mobile money number': 'Namba ya simu ya malipo', 'Pay now': 'Lipa sasa',
+  'Approve the request on your phone by entering your PIN.': 'Kubali ombi kwenye simu yako kwa kuweka namba ya siri.', 'Payment failed or was cancelled. You can try again.': 'Malipo yameshindikana au yameghairiwa. Unaweza kujaribu tena.',
+  'Check payment status': 'Angalia hali ya malipo', 'Payment confirmed': 'Malipo yamethibitishwa', 'Payment not started': 'Malipo hayajaanza', 'Could not check': 'Imeshindikana kuangalia',
   // navigation
   Home: 'Mwanzo', Categories: 'Aina', Wishlist: 'Nilizopenda', Cart: 'Kikapu', Account: 'Akaunti', Product: 'Bidhaa', Products: 'Bidhaa', Search: 'Tafuta', Filters: 'Chuja',
   'Sign in': 'Ingia', 'Create account': 'Jisajili', 'Reset password': 'Badili nenosiri', 'Your location': 'Eneo lako', Checkout: 'Kamilisha oda', 'Delivery addresses': 'Anwani za kupokelea',

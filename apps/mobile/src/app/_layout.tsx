@@ -13,7 +13,7 @@ const titles: Record<string, string> = {
   addresses: 'Delivery addresses', 'address-form': 'Address', payment: 'Payment', 'confirmation/[id]': 'Order placed',
   orders: 'My orders', 'order/[id]': 'Order details', 'track/[id]': 'Track order', profile: 'My profile',
   notifications: 'Notifications', support: 'Customer support', about: 'About us', privacy: 'Privacy policy',
-  terms: 'Terms and conditions', deliveries: 'My deliveries', 'add-product': 'Add product',
+  terms: 'Terms and conditions', deliveries: 'My deliveries', 'add-product': 'Add product', payments: 'Payment history',
 };
 
 function Pages() {
