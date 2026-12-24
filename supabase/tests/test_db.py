@@ -60,6 +60,7 @@ check("addresses are private", sql("select count(*) from addresses", alice)=="1"
 sql(f"select set_cart_item('{vid}',2)", alice)
 q = json.loads(sql(f"select quote_cart('{loc}','{district}','{method}','test10')", alice))
 check("server totals: subtotal, coupon, delivery", (q['subtotal'],q['discount'],q['delivery_fee'],q['total'])==(900000,90000,5000,815000), q)
+sql(f"update addresses set custom_district='Fumba', area='Shehia X', latitude=-6.3, longitude=39.2 where id='{addr}'", alice)
 def place(u, a, total, pay=cod, coupon="", key=None):
     return sql(f"select place_order('{loc}','{a}','{method}','{pay}','{coupon}',{total},'{key or uuid.uuid4()}')", u)
 rejects("tampered total is rejected", f"select place_order('{loc}','{addr}','{method}','{cod}','TEST10',1,'{uuid.uuid4()}')", alice, contains="prices have changed")
@@ -75,6 +76,7 @@ check("customer cannot edit an order", sql(f"select total::int::text||payment_st
 rejects("customer cannot mark an order paid", f"select record_payment('{o1}',true,'x')", alice, contains="not permitted")
 rejects("customer cannot call internal stock function", f"select move_stock('{vid}','{loc}',100,'x')", alice, contains="permission denied")
 rejects("used coupon cannot be reused", f"select set_cart_item('{vid}',1); select place_order('{loc}','{addr}','{method}','{cod}','TEST10',410000,'{uuid.uuid4()}')", alice, contains="already used")
+check("order keeps typed area and map pin", sql(f"select distinct (shipping_address->>'district')||','||(shipping_address->>'area')||','||(shipping_address->>'latitude') from orders where user_id='{alice}' and shipping_address->>'area'<>''")=="Fumba,Shehia X,-6.3")
 
 # cancel restores stock
 check("pending unpaid order can be cancelled", sql(f"select cancel_order('{o1}','changed mind')", alice)=="cancelled")

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Input, notify, Screen, T } from '../../components/ui';
@@ -14,7 +15,7 @@ export default function Forgot() {
       <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
       <Button kind={sent ? 'outline' : 'primary'} title={sent ? 'Send again' : 'Send code'} onPress={async () => {
         const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(tr(error.message));
         setSent(true);
       }} />
       {sent && <>

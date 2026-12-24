@@ -2,11 +2,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { registerCurrencies } from './format';
+import { Lang, setCurrentLang } from './i18n';
 import { q, supabase } from './supabase';
 
 export type Place = { countryId: string; regionId: string; cityId: string | null; districtId: string; marketId: string; label: string };
 export type Checkout = { addressId?: string; methodId?: string; paymentId?: string; coupon: string; key?: string };
 type Store = {
+  lang: Lang; setLang: (l: Lang) => void;
   ready: boolean; session: Session | null; place: Place | null; setPlace: (p: Place) => Promise<void>;
   onboarded: boolean; finishOnboarding: () => void;
   settings: Record<string, string>; wishlist: string[]; toggleWishlist: (id: string) => Promise<void>;
@@ -18,6 +20,8 @@ export const useStore = () => useContext(Ctx);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [lang, setLangState] = useState<Lang>('sw');
+  setCurrentLang(lang);
   const [session, setSession] = useState<Session | null>(null);
   const [place, setPlaceState] = useState<Place | null>(null);
   const [onboarded, setOnboarded] = useState(false);
@@ -31,6 +35,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       const [saved, seen] = await Promise.all([AsyncStorage.getItem('place'), AsyncStorage.getItem('onboarded')]).catch(() => [null, null]);
+      if ((await AsyncStorage.getItem('lang').catch(() => null)) === 'en') setLangState('en');
       if (saved) setPlaceState(JSON.parse(saved));
       setOnboarded(seen === '1');
       const { data } = await supabase.auth.getSession();
@@ -61,6 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => { refresh(); if (!uid) setCheckoutState({ coupon: '' }); }, [refresh, uid]);
 
   const value: Store = {
+    lang, setLang: (l) => { setLangState(l); AsyncStorage.setItem('lang', l); },
     ready, session, place, onboarded, settings, wishlist, cartCount, unread, refresh, checkout, setCheckout,
     finishOnboarding: () => { setOnboarded(true); AsyncStorage.setItem('onboarded', '1'); },
     setPlace: async (p) => {

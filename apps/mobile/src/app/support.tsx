@@ -6,6 +6,7 @@ import { day, label } from '../lib/format';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
+import { tr } from '../lib/i18n';
 
 export default function Support() {
   const { order, no } = useLocalSearchParams<{ order?: string; no?: string }>();
@@ -20,8 +21,8 @@ export default function Support() {
   return (
     <Screen>
       {!!settings.support_whatsapp && <Button title="Chat on WhatsApp" icon="logo-whatsapp" onPress={() => open(`https://wa.me/${settings.support_whatsapp.replace(/\D/g, '')}`)} />}
-      {!!settings.support_email && <Button kind="outline" title={`Email ${settings.support_email}`} icon="mail-outline" onPress={() => open(`mailto:${settings.support_email}`)} />}
-      {!!settings.support_phone && <Button kind="outline" title={`Call ${settings.support_phone}`} icon="call-outline" onPress={() => open(`tel:${settings.support_phone}`)} />}
+      {!!settings.support_email && <Button kind="outline" title={tr('Email {email}', { email: settings.support_email })} icon="mail-outline" onPress={() => open(`mailto:${settings.support_email}`)} />}
+      {!!settings.support_phone && <Button kind="outline" title={tr('Call {phone}', { phone: settings.support_phone })} icon="call-outline" onPress={() => open(`tel:${settings.support_phone}`)} />}
       {!!settings.business_address && <Card><T v="h2">Visit us</T><T>{settings.business_address}</T></Card>}
       {none && <T v="muted">Contact details will be published soon. You can send us a message below.</T>}
       {faq.length > 0 && <><T v="h2">Frequently asked questions</T>{faq.map((f, i) => { const [head, ...rest] = f.split('\n'); return <Card key={i}><T v="bold">{head}</T><T>{rest.join('\n')}</T></Card>; })}</>}
@@ -35,7 +36,7 @@ export default function Support() {
         }} />
         <State {...load}>{(list) => <>{list.map((t) => (
           <Card key={t.id}><T v="bold">{t.subject}</T><T v="muted">{label(t.status)} · {day(t.created_at)}</T><T>{t.message}</T>
-            {!!t.reply && <T v="gold">Reply: {t.reply}</T>}</Card>
+            {!!t.reply && <T v="gold">{tr('Reply: {text}', { text: t.reply })}</T>}</Card>
         ))}</>}</State>
       </>}
     </Screen>

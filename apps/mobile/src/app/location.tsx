@@ -20,6 +20,7 @@ export default function Location() {
       q<any[]>(supabase.from('business_locations').select('id').eq('is_active', true)),
     ]);
     const open = new Set(markets.map((m) => m.id));
+    regions.sort((a, b) => Number(a.name.startsWith('Nyingine')) - Number(b.name.startsWith('Nyingine')));
     return { countries, regions: regions.filter((r) => open.has(r.business_location_id)), cities, districts };
   }, []);
   return (

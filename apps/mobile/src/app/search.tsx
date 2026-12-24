@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Button, Chips, Input, Screen, T } from '../components/ui';
+import { tr } from '../lib/i18n';
 
 export default function Search() {
   const [text, setText] = useState('');
@@ -12,7 +13,7 @@ export default function Search() {
     if (!t) return;
     const next = [t, ...recent.filter((x) => x !== t)].slice(0, 8);
     setRecent(next); AsyncStorage.setItem('searches', JSON.stringify(next));
-    router.push({ pathname: '/products', params: { search: t, title: 'Search' } });
+    router.push({ pathname: '/products', params: { search: t, title: tr('Search') } });
   };
   return (
     <Screen>

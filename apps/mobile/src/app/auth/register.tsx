@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Input, notify, Screen, T } from '../../components/ui';
@@ -18,8 +19,8 @@ export default function Register() {
         if (!f.name.trim()) throw new Error('Enter your name.');
         if (f.password.length < 8) throw new Error('Password must be at least 8 characters.');
         const { data, error } = await supabase.auth.signUp({ email: f.email.trim(), password: f.password, options: { data: { full_name: f.name.trim(), phone: f.phone.trim() } } });
-        if (error) throw new Error(error.message);
-        if (data.session) router.dismissTo('/home');
+        if (error) throw new Error(tr(error.message));
+        if (data.session) { router.dismissTo('/home'); router.push('/address-form'); }
         else { notify('Check your email', 'Confirm your address, then sign in.'); router.replace('/auth/login'); }
       }} />
     </Screen>

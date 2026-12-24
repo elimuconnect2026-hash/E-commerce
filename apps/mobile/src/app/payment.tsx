@@ -3,6 +3,7 @@ import { Card, Empty, Screen, State, T } from '../components/ui';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
+import { tr } from '../lib/i18n';
 
 export default function Payment() {
   const { place, checkout, setCheckout } = useStore();
@@ -13,7 +14,7 @@ export default function Payment() {
         : <>{list.map((p) => (
           <Card key={p.id} selected={p.id === checkout.paymentId} onPress={() => { setCheckout({ paymentId: p.id }); router.back(); }}>
             <T v="h2">{p.name}</T>
-            <T v="muted">{p.instructions || (p.kind === 'cash_on_delivery' ? 'Pay in cash when your order arrives.' : 'Payment instructions appear after ordering.')}</T>
+            <T v="muted">{tr(p.instructions || (p.kind === 'cash_on_delivery' ? 'Pay in cash when your order arrives.' : 'Payment instructions appear after ordering.'))}</T>
           </Card>
         ))}</>}</State>
     </Screen>

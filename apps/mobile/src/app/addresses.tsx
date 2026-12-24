@@ -17,7 +17,7 @@ export default function Addresses() {
           <Card key={a.id} onPress={pick ? () => { setCheckout({ addressId: a.id }); router.back(); } : undefined}>
             <Row><T v="h2">{a.label}</T>{a.is_default && <T v="gold">Default</T>}</Row>
             <T>{a.recipient_name} · {a.phone}</T>
-            <T v="muted">{a.street}, {a.districts.name}, {a.districts.regions.name}</T>
+            <T v="muted">{[a.street, a.area, a.custom_district || a.districts.name, a.custom_region || a.districts.regions.name].filter(Boolean).join(', ')}</T>
             <Row>
               {pick ? <T v="gold">Tap to deliver here</T> : <T>{''}</T>}
               <Row>

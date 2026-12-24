@@ -7,6 +7,7 @@ import { getQuote } from '../lib/quote';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
+import { tr } from '../lib/i18n';
 
 export default function Checkout() {
   const { session, place, checkout, setCheckout, refresh } = useStore();
@@ -34,19 +35,19 @@ export default function Checkout() {
         <Card><T v="h2">Your details</T><T>{d.profile.full_name}</T><T v="muted">{d.profile.email}{d.profile.phone ? ` · ${d.profile.phone}` : ''}</T></Card>
         <Card>
           <Row><T v="h2">Deliver to</T><Button kind="link" title={d.address ? 'Change' : 'Add address'} onPress={() => router.push({ pathname: '/addresses', params: { pick: '1' } })} /></Row>
-          {d.address ? <><T>{d.address.recipient_name} · {d.address.phone}</T><T v="muted">{d.address.street}, {d.address.districts.name}, {d.address.districts.regions.name}</T></>
-            : <T v="muted">Add a delivery address in {place?.label.split(', ')[1] ?? 'your area'} or change your location.</T>}
+          {d.address ? <><T>{d.address.recipient_name} · {d.address.phone}</T><T v="muted">{[d.address.street, d.address.area, d.address.custom_district || d.address.districts.name, d.address.custom_region || d.address.districts.regions.name].filter(Boolean).join(', ')}</T></>
+            : <T v="muted">{tr('Add a delivery address in {area} or change your location.', { area: place?.label.split(', ')[1] ?? tr('your area') })}</T>}
         </Card>
         <Card>
           <T v="h2">Delivery method</T>
           {d.address && !d.quote.delivery_options.length && <T v="error">Delivery is not yet configured for this address. Please contact support.</T>}
-          <Chips value={d.method?.method_id} options={d.quote.delivery_options.map((o) => ({ value: o.method_id, label: `${o.name} · ${Number(o.fee) ? money(o.fee, d.quote.currency) : 'Free'}` }))}
+          <Chips value={d.method?.method_id} options={d.quote.delivery_options.map((o) => ({ value: o.method_id, label: `${o.name} · ${Number(o.fee) ? money(o.fee, d.quote.currency) : tr('Free')}` }))}
             onChange={(v) => setCheckout({ methodId: v })} />
-          {d.method && <T v="muted">Estimated {d.method.min_days === d.method.max_days ? d.method.max_days : `${d.method.min_days}–${d.method.max_days}`} day(s). {d.method.description}</T>}
+          {d.method && <T v="muted">{tr('Estimated {days} day(s).', { days: d.method.min_days === d.method.max_days ? d.method.max_days : `${d.method.min_days}–${d.method.max_days}` })} {d.method.description}</T>}
         </Card>
         <Card>
           <Row><T v="h2">Payment</T><Button kind="link" title={d.payment ? 'Change' : 'Choose'} onPress={() => router.push('/payment')} /></Row>
-          <T v="muted">{d.payment?.name ?? 'No payment method selected'}</T>
+          <T v="muted">{d.payment?.name ?? tr('No payment method selected')}</T>
         </Card>
         <Card>
           <T v="h2">Order summary</T>
@@ -54,7 +55,7 @@ export default function Checkout() {
         </Card>
         <Summary q={d.quote} />
         {d.quote.problems.map((p) => <T key={p} v="error">{p}</T>)}
-        <Button title={`Place order · ${money(d.quote.total, d.quote.currency)}`}
+        <Button title={tr('Place order · {total}', { total: money(d.quote.total, d.quote.currency) })}
           disabled={!d.address || !d.method || !d.payment || d.quote.problems.length > 0}
           onPress={async () => {
             // the same key is reused on retry, so a slow network cannot create two orders

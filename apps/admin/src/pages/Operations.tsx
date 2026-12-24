@@ -87,7 +87,8 @@ export function OrderDetail() {
     {o.cancel_requested_at && open && <p className="error">The customer asked to cancel: {o.cancel_reason || 'no reason given'}</p>}
     <div className="stats">
       <div className="card">Customer<div>{a.recipient}<br />{a.phone}</div></div>
-      <div className="card">Deliver to<div>{a.street}, {a.district}, {a.region}, {a.country}<br /><span className="muted">{a.notes}</span></div></div>
+      <div className="card">Deliver to<div>{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}<br /><span className="muted">{a.notes}</span>
+        {a.latitude != null && a.longitude != null && <><br /><a href={`https://www.google.com/maps?q=${a.latitude},${a.longitude}`} target="_blank" rel="noreferrer">Open customer pin in Maps</a></>}</div></div>
       <div className="card">{o.delivery_method_name}<div>{o.estimated_min} – {o.estimated_max}<br /><span className="muted">{o.delivery_note}</span></div></div>
     </div>
     <div className="card scroll"><table><thead><tr><th>Item</th><th>SKU</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>

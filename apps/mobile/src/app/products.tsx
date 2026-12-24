@@ -6,6 +6,7 @@ import { Button, Empty, Row, T } from '../components/ui';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { c } from '../lib/theme';
+import { tr } from '../lib/i18n';
 
 const PAGE = 20;
 export default function Products() {
@@ -31,9 +32,9 @@ export default function Products() {
   useEffect(() => { load(0); }, [JSON.stringify(f), place?.marketId]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ flex: 1, backgroundColor: c.cream }}>
-      <Stack.Screen options={{ title: f.title || 'Products' }} />
+      <Stack.Screen options={{ title: f.title || tr('Products') }} />
       <Row style={{ paddingHorizontal: 16, paddingTop: 10 }}>
-        <T v="muted">{f.search ? `Results for “${f.search}”` : ' '}</T>
+        <T v="muted">{f.search ? tr('Results for “{term}”', { term: f.search }) : ' '}</T>
         <Button kind="link" icon="options-outline" title="Filters" onPress={() => router.push({ pathname: '/filters', params: f })} />
       </Row>
       <FlatList data={items} numColumns={2} keyExtractor={(p) => p.id} columnWrapperStyle={{ gap: 10 }}

@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { tr } from '../lib/i18n';
 import { money } from '../lib/format';
 import { useStore } from '../lib/store';
 import { c } from '../lib/theme';
@@ -31,7 +32,7 @@ export function ProductCard({ p, width }: { p: Product; width: number | `${numbe
           <Text numberOfLines={2} style={s.name}>{p.name}</Text>
           <Text style={s.price}>{money(p.price, p.currency)}</Text>
           {off > 0 && <Text style={s.was}>{money(p.regular_price, p.currency)}</Text>}
-          {p.stock === 0 ? <Text style={{ color: c.red, fontSize: 12 }}>Out of stock</Text>
+          {p.stock === 0 ? <Text style={{ color: c.red, fontSize: 12 }}>{tr('Out of stock')}</Text>
             : p.review_count > 0 ? <Text style={s.brand}>★ {p.rating} ({p.review_count})</Text> : null}
         </View>
       </Pressable>

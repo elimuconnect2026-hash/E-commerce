@@ -11,6 +11,7 @@ import { useStore } from '../../lib/store';
 import { q, supabase } from '../../lib/supabase';
 import { c } from '../../lib/theme';
 import { useLoad } from '../../lib/useLoad';
+import { tr } from '../../lib/i18n';
 
 const attrs = ['size', 'colour', 'material', 'ram', 'storage'] as const;
 
@@ -49,7 +50,7 @@ export default function ProductDetails() {
           if (!session) { router.push('/auth/login'); return false; }
           const existing = await q<any>(supabase.from('cart_items').select('quantity').eq('variant_id', sel.id).maybeSingle());
           const total = (existing?.quantity ?? 0) + qty;
-          if (total > sel.stock) throw new Error(`Only ${sel.stock} available`);
+          if (total > sel.stock) throw new Error(tr('Only {n} available', { n: sel.stock }));
           await q(supabase.rpc('set_cart_item', { p_variant: sel.id, p_quantity: total }));
           await refresh();
           return true;
@@ -78,7 +79,7 @@ export default function ProductDetails() {
             <T v="h2">{money(price, p.currency)}</T>
             {p.final_price < p.regular_price && <T v="muted" style={{ textDecorationLine: 'line-through' }}>{money(Number(p.regular_price) + (price - p.final_price), p.currency)}</T>}
           </Row>
-          {p.flash_ends && <T v="gold">Flash sale until {new Date(p.flash_ends).toLocaleString()}</T>}
+          {p.flash_ends && <T v="gold">{tr('Flash sale until {date}', { date: new Date(p.flash_ends).toLocaleString() })}</T>}
           {attrs.map((a) => {
             const values: string[] = [...new Set<string>(p.variants.map((v: any) => v[a]).filter(Boolean))];
             if (!values.length) return null;
@@ -91,7 +92,7 @@ export default function ProductDetails() {
               }} />
             </View>;
           })}
-          <T style={{ color: sel?.stock ? c.green : c.red }}>{sel?.stock ? `In stock (${sel.stock} available)` : 'Out of stock'}</T>
+          <T style={{ color: sel?.stock ? c.green : c.red }}>{sel?.stock ? tr('In stock ({n} available)', { n: sel.stock }) : tr('Out of stock')}</T>
           <Row style={{ justifyContent: 'flex-start' }}>
             <Button kind="outline" title="−" disabled={qty <= 1} onPress={() => setQty(qty - 1)} />
             <T v="h2">{qty}</T>
@@ -103,7 +104,7 @@ export default function ProductDetails() {
           {(Object.keys(p.specifications).length > 0 || p.warranty || p.item_condition) && <Card>
             <T v="h2">Specifications</T>
             {Object.entries({ ...p.specifications, ...(p.item_condition ? { Condition: p.item_condition } : {}), ...(p.warranty ? { Warranty: p.warranty } : {}) }).map(([k, v]) =>
-              <Row key={k} style={{ alignItems: 'flex-start' }}><T v="muted">{k}</T><T style={{ flex: 1, textAlign: 'right' }}>{String(v)}</T></Row>)}
+              <Row key={k} style={{ alignItems: 'flex-start' }}><T v="muted">{tr(k)}</T><T style={{ flex: 1, textAlign: 'right' }}>{String(v)}</T></Row>)}
           </Card>}
           <Card>
             <T v="h2">Reviews</T>

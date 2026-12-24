@@ -5,6 +5,7 @@ import { Button, Card, confirm, Input, notify, Row, Screen, State, T } from '../
 import { day, label, money } from '../../lib/format';
 import { q, supabase } from '../../lib/supabase';
 import { useLoad } from '../../lib/useLoad';
+import { tr } from '../../lib/i18n';
 
 export default function OrderDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,19 +19,19 @@ export default function OrderDetails() {
         const a = o.shipping_address;
         const open = !['delivered', 'cancelled', 'refunded'].includes(o.status);
         return <>
-          <Card><Row><T v="h2">Order #{o.order_no}</T><T v="gold">{label(o.status)}</T></Row><T v="muted">Placed {day(o.created_at)}</T></Card>
+          <Card><Row><T v="h2">{tr('Order #{n}', { n: o.order_no })}</T><T v="gold">{label(o.status)}</T></Row><T v="muted">{tr('Placed {date}', { date: day(o.created_at) })}</T></Card>
           <Button title="Track order" icon="locate-outline" onPress={() => router.push(`/track/${o.id}`)} />
           <Card><T v="h2">Items</T>{o.order_items.map((i: any) => (
             <Row key={i.id}><T style={{ flex: 1 }} >{i.quantity} × {i.product_name}{i.variant_label ? ` (${i.variant_label})` : ''}</T><T>{money(i.line_total, o.currency_code)}</T></Row>
           ))}</Card>
           <Summary q={{ currency: o.currency_code, subtotal: o.subtotal, discount: o.discount, delivery_fee: o.delivery_fee, total: o.total }} />
-          <Card><T v="h2">Delivery · {o.delivery_method_name}</T><T>{a.recipient} · {a.phone}</T><T v="muted">{a.street}, {a.district}, {a.region}, {a.country}</T></Card>
+          <Card><T v="h2">{tr('Delivery · {name}', { name: o.delivery_method_name })}</T><T>{a.recipient} · {a.phone}</T><T v="muted">{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}</T></Card>
           <Card>
-            <T v="h2">Payment · {o.payment_methods?.name ?? label(o.payment_kind)}</T>
-            <T>Status: {o.payment_status === 'submitted' ? 'Awaiting verification' : label(o.payment_status)}</T>
+            <T v="h2">{tr('Payment · {name}', { name: o.payment_methods?.name ?? label(o.payment_kind) })}</T>
+            <T>{tr('Status: {status}', { status: o.payment_status === 'submitted' ? tr('Awaiting verification') : label(o.payment_status) })}</T>
             {open && ['bank_transfer', 'mobile_money'].includes(o.payment_kind) && ['unpaid', 'failed', 'submitted'].includes(o.payment_status) && <>
-              <T v="muted">{o.payment_methods?.instructions}</T>
-              {!!pay?.customer_reference && <T v="muted">Reference sent: {pay.customer_reference}</T>}
+              <T v="muted">{tr(o.payment_methods?.instructions ?? '')}</T>
+              {!!pay?.customer_reference && <T v="muted">{tr('Reference sent: {ref}', { ref: pay.customer_reference })}</T>}
               <Input label="Transaction reference" value={ref} onChangeText={setRef} autoCapitalize="characters" />
               <Button title="Submit reference" disabled={!ref.trim()} onPress={async () => {
                 await q(supabase.rpc('submit_payment_reference', { p_order: o.id, p_reference: ref })); setRef(''); load.reload();
@@ -50,7 +51,7 @@ export default function OrderDetails() {
             </>}
           </Card>}
           {o.status === 'delivered' && <Card><T v="h2">Rate your items</T>
-            {o.order_items.map((i: any) => <Button key={i.id} kind="link" title={`Review ${i.product_name}`} onPress={() => router.push(`/product/${i.product_id}`)} />)}</Card>}
+            {o.order_items.map((i: any) => <Button key={i.id} kind="link" title={tr('Review {name}', { name: i.product_name })} onPress={() => router.push(`/product/${i.product_id}`)} />)}</Card>}
           <Button kind="outline" title="Get help with this order" onPress={() => router.push({ pathname: '/support', params: { order: o.id, no: String(o.order_no) } })} />
         </>;
       }}</State>

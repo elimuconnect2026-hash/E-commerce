@@ -5,7 +5,8 @@ import { Redirect, router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Product, ProductCard } from '../../components/ProductCard';
-import { Empty, Row, State, T } from '../../components/ui';
+import { Button, Empty, LangToggle, Row, State, T } from '../../components/ui';
+import { tr } from '../../lib/i18n';
 import { useStore } from '../../lib/store';
 import { q, supabase } from '../../lib/supabase';
 import { c } from '../../lib/theme';
@@ -14,7 +15,7 @@ import { useLoad } from '../../lib/useLoad';
 const sections = [['flash', 'Flash sales'], ['offers', 'Special offers'], ['bestselling', 'Best sellers'], ['new', 'New arrivals'], ['featured', 'Recommended for you']] as const;
 
 export default function Home() {
-  const { place, settings, cartCount, unread, refresh } = useStore();
+  const { ready, place, settings, cartCount, unread, refresh, session } = useStore();
   const banner = Math.min(useWindowDimensions().width, 720) - 32;
   const load = useLoad(async () => {
     if (!place) return null;
@@ -29,11 +30,12 @@ export default function Home() {
     refresh();
     return { categories, banners, viewed: recent.map((id) => viewed.find((p) => p.id === id)).filter(Boolean) as Product[], rows };
   }, [place?.marketId]);
+  if (!ready) return null;
   if (!place) return <Redirect href="/location" />;
 
   const rail = (title: string, items: Product[], flag?: string) => items.length ? (
     <View key={title} style={{ gap: 8 }}>
-      <Row><T v="h2">{title}</T>{flag && <Pressable onPress={() => router.push({ pathname: '/products', params: { flag, title } })}><T v="gold">See all</T></Pressable>}</Row>
+      <Row><T v="h2">{title}</T>{flag && <Pressable onPress={() => router.push({ pathname: '/products', params: { flag, title: tr(title) } })}><T v="gold">See all</T></Pressable>}</Row>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
         {items.map((p) => <ProductCard key={p.id} p={p} width={164} />)}
       </ScrollView>
@@ -58,11 +60,18 @@ export default function Home() {
           {iconBtn('heart-outline', '/wishlist', 'Wishlist')}
           {iconBtn('bag-outline', '/cart', 'Cart', cartCount)}
         </Row>
-        <Pressable accessibilityRole="search" onPress={() => router.push('/search')} style={{ backgroundColor: c.white, borderRadius: 4, padding: 12, flexDirection: 'row', gap: 8 }}>
+        <Pressable accessibilityRole="search" onPress={() => router.push('/search')} style={{ backgroundColor: c.white, borderRadius: 999, padding: 12, flexDirection: 'row', gap: 8 }}>
           <Ionicons name="search" size={18} color={c.grey} /><T v="muted">Search products and brands</T>
         </Pressable>
       </SafeAreaView>
       <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load.reload} />} contentContainerStyle={{ padding: 16, gap: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+        <Row>
+          {session ? <View /> : <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
+            <Button title="Create account" onPress={() => router.push('/auth/register')} />
+            <Button kind="outline" title="Sign in" onPress={() => router.push('/auth/login')} />
+          </View>}
+          <LangToggle />
+        </Row>
         <State {...load}>{(d) => !d ? null : <>
           {d.banners.length > 0 && <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
             {d.banners.map((b) => (
@@ -76,9 +85,9 @@ export default function Home() {
           <Row style={{ alignItems: 'stretch' }}>
             {d.categories.slice(0, 4).map((x) => (
               <Pressable key={x.id} accessibilityRole="button" style={{ flex: 1, alignItems: 'center', gap: 4, backgroundColor: c.white, borderWidth: 1, borderColor: c.line, borderRadius: 8, padding: 10 }}
-                onPress={() => router.push({ pathname: '/products', params: { category: x.id, title: x.name } })}>
+                onPress={() => router.push({ pathname: '/products', params: { category: x.id, title: tr(x.name) } })}>
                 {x.image_url ? <Image source={x.image_url} style={{ width: 38, height: 38, borderRadius: 19 }} /> : <Ionicons name="pricetags-outline" size={26} color={c.goldDark} />}
-                <Text style={{ fontSize: 11, textAlign: 'center' }}>{x.name}</Text>
+                <Text style={{ fontSize: 11, textAlign: 'center' }}>{tr(x.name)}</Text>
               </Pressable>
             ))}
           </Row>

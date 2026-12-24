@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n';
 import { money } from '../lib/format';
 import { Card, Row, T } from './ui';
 
@@ -9,7 +10,7 @@ export function Summary({ q }: { q: { currency: string; subtotal: number; discou
       {Number(q.discount) > 0 && line('Coupon discount', `− ${money(q.discount, q.currency)}`)}
       {line('Delivery', q.delivery_fee === null ? 'Calculated at checkout' : Number(q.delivery_fee) === 0 ? 'Free' : money(q.delivery_fee, q.currency))}
       {line('Total', money(q.total, q.currency), true)}
-      {Number(q.savings) > 0 && <T v="gold">You save {money(q.savings, q.currency)} on sale prices</T>}
+      {Number(q.savings) > 0 && <T v="gold">{tr('You save {amount} on sale prices', { amount: money(q.savings, q.currency) })}</T>}
     </Card>
   );
 }

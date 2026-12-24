@@ -4,6 +4,7 @@ import { label, money } from '../lib/format';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
+import { tr } from '../lib/i18n';
 
 export default function Deliveries() {
   const { session } = useStore();
@@ -19,11 +20,11 @@ export default function Deliveries() {
         const collect = o.payment_kind === 'cash_on_delivery' && o.payment_status !== 'paid';
         return <Card key={o.id}>
           <Row><T v="h2">#{o.order_no}</T><T v="gold">{label(o.status)}</T></Row>
-          <T>{a.recipient} · {a.phone}</T><T v="muted">{a.street}, {a.district}, {a.region}. {a.notes}</T>
-          {collect && <T v="bold">Collect {money(o.total, o.currency_code)}</T>}
+          <T>{a.recipient} · {a.phone}</T><T v="muted">{[a.street, a.area, a.district, a.region].filter(Boolean).join(', ')}. {a.notes}</T>
+          {collect && <T v="bold">{tr('Collect {amount}', { amount: money(o.total, o.currency_code) })}</T>}
           {o.status === 'shipped' && <Button title="Start delivery" onPress={() => run('update_order_status', { p_order: o.id, p_status: 'out_for_delivery' })} />}
           {o.status === 'out_for_delivery' && (collect
-            ? <Button title="I have received the cash" onPress={() => confirm('Confirm cash', `Did you receive ${money(o.total, o.currency_code)}?`, () => run('record_payment', { p_order: o.id, p_received: true, p_reference: '' }))} />
+            ? <Button title="I have received the cash" onPress={() => confirm('Confirm cash', tr('Did you receive {amount}?', { amount: money(o.total, o.currency_code) }), () => run('record_payment', { p_order: o.id, p_received: true, p_reference: '' }))} />
             : <><Input label="Received by / note" value={notes[o.id] ?? ''} onChangeText={(v) => setNotes({ ...notes, [o.id]: v })} />
               <Button title="Confirm delivered" disabled={!notes[o.id]?.trim()} onPress={() => run('update_order_status', { p_order: o.id, p_status: 'delivered', p_note: notes[o.id] })} /></>)}
         </Card>;

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Input, Screen, T } from '../../components/ui';
@@ -8,7 +9,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const submit = async () => {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(tr(error.message));
     if (router.canGoBack()) router.back(); else router.replace('/home');
   };
   return (

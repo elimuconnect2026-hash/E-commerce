@@ -10,6 +10,7 @@ import { useStore } from '../../lib/store';
 import { q, supabase } from '../../lib/supabase';
 import { c } from '../../lib/theme';
 import { useLoad } from '../../lib/useLoad';
+import { tr } from '../../lib/i18n';
 
 export default function Cart() {
   const { session, place, checkout, setCheckout, refresh } = useStore();
@@ -35,7 +36,7 @@ export default function Cart() {
                   {!!l.variant_label && <T v="muted">{l.variant_label}</T>}
                   <T>{money(l.unit_price, d.currency)}</T>
                   {!l.available ? <T style={{ color: c.red }}>Not available in this location</T>
-                    : l.quantity > l.stock ? <T style={{ color: c.red }}>Only {l.stock} left</T> : null}
+                    : l.quantity > l.stock ? <T style={{ color: c.red }}>{tr('Only {n} left', { n: l.stock })}</T> : null}
                 </View>
               </Row>
               <Row>

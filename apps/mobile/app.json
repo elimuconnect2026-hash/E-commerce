@@ -34,6 +34,20 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 220
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HASSAN AMANA VIJORA uses your location only when you pin a delivery address."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a product photo.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "scheme": "hav"
