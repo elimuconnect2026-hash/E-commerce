@@ -43,7 +43,7 @@ export default function Home() {
   ) : null;
   const iconBtn = (name: any, to: any, lbl: string, count = 0) => (
     <Pressable accessibilityRole="button" accessibilityLabel={lbl} onPress={() => router.push(to)} style={{ padding: 8 }}>
-      <Ionicons name={name} size={23} color={c.gold} />
+      <Ionicons name={name} size={23} color={c.white} />
       {count > 0 && <Text style={{ position: 'absolute', right: 0, top: 0, backgroundColor: c.gold, color: c.black, fontSize: 10, borderRadius: 8, paddingHorizontal: 5, fontWeight: '700' }}>{count}</Text>}
     </Pressable>
   );
@@ -54,7 +54,7 @@ export default function Home() {
           <Image source={settings.logo_url || require('../../../assets/splash-icon.png')} style={{ width: 40, height: 40 }} contentFit="contain" />
           <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Change location" onPress={() => router.push('/location')}>
             <Text numberOfLines={2} style={{ color: c.white, fontWeight: '700', fontSize: 13 }}>{settings.store_name || 'HASSAN AMANA VIJORA'}</Text>
-            <Text numberOfLines={1} style={{ color: c.gold, fontSize: 12 }}>📍 {place.label} ▾</Text>
+            <Text numberOfLines={1} style={{ color: '#D5EEF5', fontSize: 12 }}>📍 {place.label} ▾</Text>
           </Pressable>
           {iconBtn('notifications-outline', '/notifications', 'Notifications', unread)}
           {iconBtn('heart-outline', '/wishlist', 'Wishlist')}

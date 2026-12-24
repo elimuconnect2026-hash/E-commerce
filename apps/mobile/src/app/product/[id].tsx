@@ -64,7 +64,7 @@ export default function ProductDetails() {
                 </Pressable>
               ))}
             </ScrollView>
-          ) : <View style={{ height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EDE3', borderRadius: 8 }}><Ionicons name="image-outline" size={48} color={c.gold} /></View>}
+          ) : <View style={{ height: 180, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF4F6', borderRadius: 8 }}><Ionicons name="image-outline" size={48} color={c.gold} /></View>}
           <Row>
             <T v="muted">{p.brand} · SKU {sel?.sku ?? p.sku}</T>
             <Row>

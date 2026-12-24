@@ -30,7 +30,7 @@ export default function Cart() {
           {d.lines.map((l) => (
             <Card key={l.variant_id}>
               <Row style={{ alignItems: 'flex-start' }}>
-                <Image source={l.image_url} style={{ width: 72, height: 72, borderRadius: 6, backgroundColor: '#F1EDE3' }} />
+                <Image source={l.image_url} style={{ width: 72, height: 72, borderRadius: 6, backgroundColor: '#EEF4F6' }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="bold" lines={2}>{l.name}</T>
                   {!!l.variant_label && <T v="muted">{l.variant_label}</T>}

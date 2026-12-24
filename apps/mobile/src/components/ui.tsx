@@ -30,7 +30,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, icon }: {
   title: string; onPress: () => unknown; kind?: 'primary' | 'outline' | 'link'; disabled?: boolean; icon?: keyof typeof Ionicons.glyphMap }) {
   const [busy, setBusy] = useState(false);
   useStore();
-  const color = kind === 'primary' ? c.gold : c.ink;
+  const color = kind === 'primary' ? c.white : c.ink;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={tr(title)} disabled={disabled || busy}
       onPress={async () => {
@@ -77,7 +77,7 @@ export function Chips<V extends string>({ options, value, onChange }: { options:
         <Pressable key={o.value} accessibilityRole="button" accessibilityState={{ selected: o.value === value, disabled: o.disabled }}
           disabled={o.disabled} onPress={() => onChange(o.value)}
           style={[s.chip, o.value === value && s.chipOn, o.disabled && { opacity: 0.35 }]}>
-          <Text style={{ color: o.value === value ? c.gold : c.ink }}>{tr(o.label)}</Text>
+          <Text style={{ color: o.value === value ? c.white : c.ink }}>{tr(o.label)}</Text>
         </Pressable>
       ))}
     </View>

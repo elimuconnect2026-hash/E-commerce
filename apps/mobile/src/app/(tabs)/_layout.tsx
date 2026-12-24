@@ -9,7 +9,7 @@ const tabs = [['home', 'Home', 'home'], ['categories', 'Categories', 'grid'], ['
 export default function TabsLayout() {
   const { cartCount } = useStore();
   return (
-    <Tabs screenOptions={{ headerStyle: { backgroundColor: c.black }, headerTintColor: c.gold, tabBarActiveTintColor: c.goldDark, tabBarInactiveTintColor: c.grey }}>
+    <Tabs screenOptions={{ headerStyle: { backgroundColor: c.black }, headerTintColor: c.white, tabBarActiveTintColor: c.black, tabBarInactiveTintColor: c.grey }}>
       {tabs.map(([name, title, icon]) => (
         <Tabs.Screen key={name} name={name} options={{ title: tr(title), headerShown: name !== 'home',
           tabBarBadge: name === 'cart' && cartCount ? cartCount : undefined,

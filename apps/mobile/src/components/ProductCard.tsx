@@ -45,9 +45,9 @@ export function ProductCard({ p, width }: { p: Product; width: number | `${numbe
 }
 const s = StyleSheet.create({
   card: { backgroundColor: c.white, borderRadius: 8, borderWidth: 1, borderColor: c.line, overflow: 'hidden' },
-  imageBox: { aspectRatio: 1, backgroundColor: '#F1EDE3', alignItems: 'center', justifyContent: 'center' },
+  imageBox: { aspectRatio: 1, backgroundColor: '#EEF4F6', alignItems: 'center', justifyContent: 'center' },
   image: { width: '100%', height: '100%' },
-  badge: { position: 'absolute', left: 8, top: 8, backgroundColor: c.black, color: c.gold, fontSize: 11, fontWeight: '700', paddingHorizontal: 7, paddingVertical: 3 },
+  badge: { position: 'absolute', left: 8, top: 8, backgroundColor: c.black, color: c.white, fontSize: 11, fontWeight: '700', paddingHorizontal: 7, paddingVertical: 3 },
   heart: { position: 'absolute', right: 6, top: 6, width: 34, height: 34, borderRadius: 17, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
   brand: { color: c.grey, fontSize: 11, letterSpacing: 1 }, name: { color: c.ink, fontSize: 14, minHeight: 36 },
   price: { color: c.ink, fontWeight: '700', fontSize: 15 }, was: { color: c.grey, fontSize: 12, textDecorationLine: 'line-through' },

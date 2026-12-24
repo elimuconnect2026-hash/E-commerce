@@ -19,7 +19,7 @@ const titles: Record<string, string> = {
 function Pages() {
   useStore(); // headers follow the chosen language
   return (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: c.black }, headerTintColor: c.gold, headerTitleStyle: { fontWeight: '700' }, headerBackButtonDisplayMode: 'minimal' }}>
+    <Stack screenOptions={{ headerStyle: { backgroundColor: c.black }, headerTintColor: c.white, headerTitleStyle: { fontWeight: '700' }, headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, title: tr('Home') }} />
