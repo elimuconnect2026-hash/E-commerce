@@ -13,7 +13,7 @@
     "android": {
       "package": "com.hassanamanavijora.shop",
       "adaptiveIcon": {
-        "backgroundColor": "#0B0B0B",
+        "backgroundColor": "#F8DAE4",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -30,7 +30,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#14566E",
+          "backgroundColor": "#F8DAE4",
           "image": "./assets/splash-icon.png",
           "imageWidth": 220
         }
