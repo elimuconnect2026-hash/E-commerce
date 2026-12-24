@@ -78,6 +78,21 @@ function DeleteAccount() {
   );
 }
 
+// Public page: the store listings need a web address for the privacy policy.
+function Privacy() {
+  const [text, setText] = useState<string>();
+  useEffect(() => {
+    supabase.from('store_settings').select('value').eq('key', 'privacy_policy').maybeSingle()
+      .then(({ data, error }) => setText(error ? 'Could not load this page. Please try again.' : data?.value || 'This page has not been published yet.'));
+  }, []);
+  return (
+    <div style={{ maxWidth: 720, margin: '0 auto', padding: 24 }}>
+      <h1>Privacy policy</h1>
+      <p style={{ whiteSpace: 'pre-wrap' }}>{text ?? 'Loading…'}</p>
+    </div>
+  );
+}
+
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [access, setAccess] = useState<Access>();
@@ -114,4 +129,4 @@ function App() {
     </AccessCtx.Provider>
   );
 }
-createRoot(document.getElementById('root')!).render(<StrictMode>{window.location.pathname === '/delete-account' ? <DeleteAccount /> : <App />}</StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode>{window.location.pathname === '/delete-account' ? <DeleteAccount /> : window.location.pathname === '/privacy' ? <Privacy /> : <App />}</StrictMode>);
