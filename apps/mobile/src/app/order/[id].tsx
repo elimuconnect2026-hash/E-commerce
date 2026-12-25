@@ -10,13 +10,11 @@ import { tr } from '../../lib/i18n';
 
 export default function OrderDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [ref, setRef] = useState('');
   const [reason, setReason] = useState('');
-  const load = useLoad(() => q<any>(supabase.from('orders').select('*,order_items(*),payment_methods(name,instructions),payments(status,customer_reference)').eq('id', id).single()), [id]);
+  const load = useLoad(() => q<any>(supabase.from('orders').select('*,order_items(*),payment_methods(name,instructions),payments(status)').eq('id', id).single()), [id]);
   return (
     <Screen>
       <State {...load}>{(o) => {
-        const pay = Array.isArray(o.payments) ? o.payments[0] : o.payments;
         const a = o.shipping_address;
         const open = !['delivered', 'cancelled', 'refunded'].includes(o.status);
         return <>
@@ -30,14 +28,7 @@ export default function OrderDetails() {
           <Card>
             <T v="h2">{tr('Payment · {name}', { name: o.payment_methods?.name ?? label(o.payment_kind) })}</T>
             <T>{tr('Status: {status}', { status: o.payment_status === 'submitted' ? tr('Awaiting verification') : label(o.payment_status) })}</T>
-            {open && ['bank_transfer', 'mobile_money'].includes(o.payment_kind) && ['unpaid', 'failed', 'submitted'].includes(o.payment_status) && <>
-              <T v="muted">{tr(o.payment_methods?.instructions ?? '')}</T>
-              {!!pay?.customer_reference && <T v="muted">{tr('Reference sent: {ref}', { ref: pay.customer_reference })}</T>}
-              <Input label="Transaction reference" value={ref} onChangeText={setRef} autoCapitalize="characters" />
-              <Button title="Submit reference" disabled={!ref.trim()} onPress={async () => {
-                await q(supabase.rpc('submit_payment_reference', { p_order: o.id, p_reference: ref })); setRef(''); load.reload();
-              }} />
-            </>}
+            {open && ['unpaid', 'failed', 'submitted'].includes(o.payment_status) && <T v="muted">{tr(o.payment_methods?.instructions ?? '')}</T>}
           </Card>
           {open && o.payment_kind === 'mobile_money' && o.payment_status !== 'paid' && o.payment_status !== 'refunded' &&
             <FimiPay orderId={o.id} phone={a.phone ?? ''} onPaid={load.reload} />}

@@ -4,6 +4,8 @@ export const setCurrentLang = (l: Lang) => { current = l; };
 
 /** English text is the key. Anything not listed here (for example product names) is shown unchanged. */
 const sw: Record<string, string> = {
+  'Open your order and tap Pay now, then approve the request on your phone.': 'Fungua oda yako, bonyeza Lipa sasa, kisha kubali ombi kwenye simu yako.',
+  'Online payment is not open yet. Please contact customer support.': 'Malipo ya mtandaoni bado hayajafunguliwa. Tafadhali wasiliana na huduma kwa wateja.',
   'Add a delivery address before placing your order.': 'Weka anwani ya kupokelea kwanza ndipo utume oda.', 'Choose a payment method before placing your order.': 'Chagua njia ya malipo kabla ya kutuma oda.',
   // shop management
   'Manage shop': 'Simamia duka', 'Shop location': 'Duka lilipo', 'Where is your shop? (type it yourself)': 'Duka lako lipo wapi? (andika mwenyewe)', 'Save shop location': 'Hifadhi eneo la duka',

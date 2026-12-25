@@ -22,9 +22,8 @@ export default function Confirmation() {
         {o.payment_kind !== 'cash_on_delivery' && <Card>
           <T v="h2">Complete your payment</T>
           <T>{tr(o.payment_methods?.instructions || 'Contact support for payment details.')}</T>
-          <T v="muted">Then open the order and enter your transaction reference. It is marked paid only after our team verifies it.</T>
         </Card>}
-        <Button title="View order" onPress={() => router.replace(`/order/${o.id}`)} />
+        <Button title={o.payment_kind === 'mobile_money' && o.payment_status !== 'paid' ? 'Pay now' : 'View order'} onPress={() => router.replace(`/order/${o.id}`)} />
         <Button kind="outline" title="Continue shopping" onPress={() => router.dismissTo('/home')} />
       </>}</State>
     </Screen>

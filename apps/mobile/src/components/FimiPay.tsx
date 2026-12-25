@@ -32,7 +32,8 @@ export function FimiPay({ orderId, phone, onPaid }: { orderId: string; phone: st
     return () => clearTimeout(t);
   }, [status, tries]);
 
-  if (!config?.available) return null;
+  if (!config) return null;
+  if (!config.available) return <Card><T v="error">Online payment is not open yet. Please contact customer support.</T></Card>;
   return (
     <Card>
       <T v="h2">Pay now by phone (FimiPay)</T>
