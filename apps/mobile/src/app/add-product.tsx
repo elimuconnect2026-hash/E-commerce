@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Chips, Empty, Input, notify, Screen, State, T } from '../components/ui';
+import { addCategory } from '../lib/addCategory';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
@@ -15,6 +16,7 @@ export default function AddProduct() {
   const [f, setF] = useState(blank);
   const [category, setCategory] = useState<string>();
   const [sub, setSub] = useState<string>();
+  const [newCategory, setNewCategory] = useState('');
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset>();
   const set = (k: keyof typeof blank) => (v: string) => setF((p) => ({ ...p, [k]: v }));
   const load = useLoad(async () => {
@@ -40,6 +42,8 @@ export default function AddProduct() {
         <Input label="Brand" value={f.brand} onChangeText={set('brand')} />
         <T v="bold">Category</T>
         <Chips value={category} options={d.categories.map((c) => ({ value: c.id as string, label: c.name as string }))} onChange={(v) => { setCategory(v); setSub(undefined); }} />
+        <Input label="Or type a new category" value={newCategory} onChangeText={setNewCategory} />
+        {!!newCategory.trim() && <Button kind="outline" title="Add category" onPress={async () => { setCategory(await addCategory(newCategory)); setSub(undefined); setNewCategory(''); load.reload(); }} />}
         {category && <><T v="bold">Subcategory</T><Chips value={sub} options={(d.categories.find((c) => c.id === category)?.subcategories ?? []).map((s: any) => ({ value: s.id as string, label: s.name as string }))} onChange={setSub} /></>}
         <Input label="Price (TZS)" value={f.price} onChangeText={(v) => set('price')(v.replace(/[^0-9.]/g, ''))} keyboardType="numeric" />
         {d.stock && <Input label="Quantity in stock" value={f.quantity} onChangeText={(v) => set('quantity')(v.replace(/\D/g, ''))} keyboardType="number-pad" />}

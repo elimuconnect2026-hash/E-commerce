@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { Redirect, router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CategoryPills } from '../../components/CategoryPills';
 import { Product, ProductCard } from '../../components/ProductCard';
 import { Button, Empty, LangToggle, Row, State, T } from '../../components/ui';
 import { tr } from '../../lib/i18n';
@@ -21,14 +22,13 @@ export default function Home() {
     if (!place) return null;
     const list = (args: object) => q<Product[]>(supabase.rpc('list_products', { p_location: place.marketId, p_limit: 10, ...args }));
     const recent: string[] = JSON.parse((await AsyncStorage.getItem('recent')) || '[]');
-    const [categories, banners, viewed, ...rows] = await Promise.all([
-      q<any[]>(supabase.from('categories').select('*').eq('is_active', true).eq('is_featured', true).order('sort')),
+    const [banners, viewed, ...rows] = await Promise.all([
       q<any[]>(supabase.from('banners').select('*').eq('is_active', true).or(`business_location_id.is.null,business_location_id.eq.${place.marketId}`).order('sort')),
       recent.length ? list({ p_ids: recent }) : Promise.resolve([]),
       ...sections.map(([flag]) => list({ p_flag: flag })),
     ]);
     refresh();
-    return { categories, banners, viewed: recent.map((id) => viewed.find((p) => p.id === id)).filter(Boolean) as Product[], rows };
+    return { banners, viewed: recent.map((id) => viewed.find((p) => p.id === id)).filter(Boolean) as Product[], rows };
   }, [place?.marketId]);
   if (!ready) return null;
   if (!place) return <Redirect href="/location" />;
@@ -55,6 +55,7 @@ export default function Home() {
           <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Change location" onPress={() => router.push('/location')}>
             <Text numberOfLines={2} style={{ color: c.white, fontWeight: '700', fontSize: 13 }}>{settings.store_name || 'HASSAN AMANA VIJORA'}</Text>
             <Text numberOfLines={1} style={{ color: '#D5EEF5', fontSize: 12 }}>📍 {place.label} ▾</Text>
+            {!!settings.business_address && <Text numberOfLines={1} style={{ color: '#D5EEF5', fontSize: 11 }}>{tr('Shop: {address}', { address: settings.business_address })}</Text>}
           </Pressable>
           {iconBtn('notifications-outline', '/notifications', 'Notifications', unread)}
           {iconBtn('heart-outline', '/wishlist', 'Wishlist')}
@@ -82,15 +83,7 @@ export default function Home() {
               </Pressable>
             ))}
           </ScrollView>}
-          <Row style={{ alignItems: 'stretch' }}>
-            {d.categories.slice(0, 4).map((x) => (
-              <Pressable key={x.id} accessibilityRole="button" style={{ flex: 1, alignItems: 'center', gap: 4, backgroundColor: c.white, borderWidth: 1, borderColor: c.line, borderRadius: 8, padding: 10 }}
-                onPress={() => router.push({ pathname: '/products', params: { category: x.id, title: tr(x.name) } })}>
-                {x.image_url ? <Image source={x.image_url} style={{ width: 38, height: 38, borderRadius: 19 }} /> : <Ionicons name="pricetags-outline" size={26} color={c.goldDark} />}
-                <Text style={{ fontSize: 11, textAlign: 'center' }}>{tr(x.name)}</Text>
-              </Pressable>
-            ))}
-          </Row>
+          <CategoryPills />
           {sections.map(([flag, title], i) => rail(title, d.rows[i], flag))}
           {rail('Recently viewed', d.viewed)}
           {d.rows.every((r) => !r.length) && <Empty icon="storefront-outline" title="New products are coming to your area soon." />}

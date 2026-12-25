@@ -4,6 +4,12 @@ export const setCurrentLang = (l: Lang) => { current = l; };
 
 /** English text is the key. Anything not listed here (for example product names) is shown unchanged. */
 const sw: Record<string, string> = {
+  // shop management
+  'Manage shop': 'Simamia duka', 'Shop location': 'Duka lilipo', 'Where is your shop? (type it yourself)': 'Duka lako lipo wapi? (andika mwenyewe)', 'Save shop location': 'Hifadhi eneo la duka',
+  'Shop: {address}': 'Duka: {address}', 'Product categories': 'Aina za bidhaa', 'New category name': 'Jina la aina mpya', 'Add category': 'Ongeza aina', 'Or type a new category': 'Au andika aina mpya',
+  'Products in the shop': 'Bidhaa zilizopo dukani', 'Sold out': 'Imeisha', 'In stock: {n}': 'Zilizopo: {n}', 'Delete product': 'Futa bidhaa', 'No products yet.': 'Bado hakuna bidhaa.',
+  'This product will be removed from the shop. Old orders keep their records.': 'Bidhaa hii itaondolewa dukani. Kumbukumbu za oda za zamani zitabaki.',
+  'You do not have permission to manage the shop.': 'Huna ruhusa ya kusimamia duka.', 'Enter a category name (2 to 40 letters).': 'Andika jina la aina (herufi 2 hadi 40).', 'That category already exists.': 'Aina hiyo tayari ipo.',
   // FimiPay
   'Payment history': 'Historia ya malipo', 'You have no payments yet.': 'Bado huna malipo.', 'Pay now by phone (FimiPay)': 'Lipa sasa kwa simu (FimiPay)',
   'Test mode: no real money is taken.': 'Hali ya majaribio: pesa halisi haikatwi.', 'Mobile money number': 'Namba ya simu ya malipo', 'Pay now': 'Lipa sasa',

@@ -27,7 +27,7 @@ export default function Account() {
         : <><Button title="Sign in" onPress={() => router.push('/auth/login')} /><Button kind="outline" title="Create account" onPress={() => router.push('/auth/register')} /></>}
       {session && [item('My orders', 'receipt-outline', '/orders'), item('Payment history', 'card-outline', '/payments'), item('My profile', 'person-outline', '/profile'),
         item('Delivery addresses', 'home-outline', '/addresses'), item(`${tr('Notifications')}${unread ? ` (${unread})` : ''}`, 'notifications-outline', '/notifications')]}
-      {load.data?.catalog && item('Add product', 'add-circle-outline', '/add-product')}
+      {load.data?.catalog && [item('Add product', 'add-circle-outline', '/add-product'), item('Manage shop', 'storefront-outline', '/manage')]}
       {load.data?.staff && !!settings.admin_url && <Button kind="outline" icon="open-outline" title="Open admin dashboard" onPress={() => Linking.openURL(settings.admin_url)} />}
       {load.data?.courier && item('My deliveries', 'bicycle-outline', '/deliveries')}
       {item(tr('Location: {place}', { place: place?.label ?? tr('choose') }), 'location-outline', '/location')}

@@ -11,7 +11,7 @@ type Store = {
   lang: Lang; setLang: (l: Lang) => void;
   ready: boolean; session: Session | null; place: Place | null; setPlace: (p: Place) => Promise<void>;
   onboarded: boolean; finishOnboarding: () => void;
-  settings: Record<string, string>; wishlist: string[]; toggleWishlist: (id: string) => Promise<void>;
+  settings: Record<string, string>; reloadSettings: () => Promise<void>; wishlist: string[]; toggleWishlist: (id: string) => Promise<void>;
   cartCount: number; unread: number; refresh: () => Promise<void>;
   checkout: Checkout; setCheckout: (c: Partial<Checkout>) => void;
 };
@@ -32,6 +32,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [checkout, setCheckoutState] = useState<Checkout>({ coupon: '' });
   const setCheckout = useCallback((c: Partial<Checkout>) => setCheckoutState((p) => ({ ...p, ...c })), []);
 
+  const reloadSettings = useCallback(async () => {
+    const rows = await q<{ key: string; value: string }[]>(supabase.from('store_settings').select('key,value'));
+    setSettings(Object.fromEntries(rows.map((r) => [r.key, r.value])));
+  }, []);
+
   useEffect(() => {
     (async () => {
       const [saved, seen] = await Promise.all([AsyncStorage.getItem('place'), AsyncStorage.getItem('onboarded')]).catch(() => [null, null]);
@@ -43,8 +48,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReady(true);
       try {
         registerCurrencies(await q(supabase.from('currencies').select('code,symbol,decimals')));
-        const rows = await q<{ key: string; value: string }[]>(supabase.from('store_settings').select('key,value'));
-        setSettings(Object.fromEntries(rows.map((r) => [r.key, r.value])));
+        await reloadSettings();
       } catch { /* screens show their own connection errors */ }
     })();
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
@@ -67,7 +71,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     lang, setLang: (l) => { setLangState(l); AsyncStorage.setItem('lang', l); },
-    ready, session, place, onboarded, settings, wishlist, cartCount, unread, refresh, checkout, setCheckout,
+    ready, session, place, onboarded, settings, reloadSettings, wishlist, cartCount, unread, refresh, checkout, setCheckout,
     finishOnboarding: () => { setOnboarded(true); AsyncStorage.setItem('onboarded', '1'); },
     setPlace: async (p) => {
       setPlaceState(p);

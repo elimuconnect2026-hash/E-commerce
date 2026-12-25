@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { CategoryPills } from '../components/CategoryPills';
 import { Product, ProductCard } from '../components/ProductCard';
 import { Button, Empty, Row, T } from '../components/ui';
 import { useStore } from '../lib/store';
@@ -33,6 +34,7 @@ export default function Products() {
   return (
     <View style={{ flex: 1, backgroundColor: c.cream }}>
       <Stack.Screen options={{ title: f.title || tr('Products') }} />
+      <View style={{ paddingHorizontal: 16, paddingTop: 10 }}><CategoryPills value={f.category} replace /></View>
       <Row style={{ paddingHorizontal: 16, paddingTop: 10 }}>
         <T v="muted">{f.search ? tr('Results for “{term}”', { term: f.search }) : ' '}</T>
         <Button kind="link" icon="options-outline" title="Filters" onPress={() => router.push({ pathname: '/filters', params: f })} />
