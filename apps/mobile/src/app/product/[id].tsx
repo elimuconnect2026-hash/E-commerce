@@ -18,7 +18,7 @@ const attrs = ['size', 'colour', 'material', 'ram', 'storage'] as const;
 export default function ProductDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { place, session, wishlist, toggleWishlist, refresh } = useStore();
-  const { width } = useWindowDimensions();
+  const width = Math.min(useWindowDimensions().width, 720);
   const size = Math.min(width, 720) - 32;
   const [variant, setVariant] = useState<string>();
   const [qty, setQty] = useState(1);

@@ -1,0 +1,40 @@
+# Publishes the customer web app to GitHub Pages (gh-pages branch).
+name: Web app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', '.github/workflows/web-app.yml']
+permissions:
+  contents: write
+concurrency: web-app
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      - run: cp .env.example .env
+      - name: Serve from /<repository name>
+        run: |
+          node -e "const f=require('./app.json');f.expo.experiments={...f.expo.experiments,baseUrl:'/${GITHUB_REPOSITORY#*/}'};require('fs').writeFileSync('app.json',JSON.stringify(f,null,2))"
+          npx expo export --platform web --output-dir dist
+          node scripts/web-postbuild.js dist "/${GITHUB_REPOSITORY#*/}"
+      - name: Publish
+        run: |
+          cd dist
+          git init -q -b gh-pages
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -qm "Web app ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
