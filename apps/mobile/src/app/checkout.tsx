@@ -25,7 +25,8 @@ export default function Checkout() {
       q<any[]>(supabase.from('payment_methods').select('*').eq('business_location_id', place.marketId).eq('is_enabled', true).order('name')),
       q<any>(supabase.from('profiles').select('full_name,email,phone').eq('id', session.user.id).single()),
     ]);
-    return { address, method, quote, profile, payment: payments.find((p) => p.id === checkout.paymentId) };
+    return { address, method, quote, profile, // with a single payment method there is nothing to choose
+      payment: payments.find((p) => p.id === checkout.paymentId) ?? (payments.length === 1 ? payments[0] : undefined) };
   }, [session?.user.id, place?.marketId, checkout.addressId, checkout.methodId, checkout.paymentId, checkout.coupon]);
   if (!session) return <SignInPrompt what="check out" />;
 
@@ -55,6 +56,11 @@ export default function Checkout() {
         </Card>
         <Summary q={d.quote} />
         {d.quote.problems.map((p) => <T key={p} v="error">{p}</T>)}
+        {!d.address && <>
+          <T v="error">Add a delivery address before placing your order.</T>
+          <Button kind="outline" icon="location-outline" title="Add address" onPress={() => router.push('/address-form')} />
+        </>}
+        {!d.payment && <T v="error">Choose a payment method before placing your order.</T>}
         <Button title={tr('Place order · {total}', { total: money(d.quote.total, d.quote.currency) })}
           disabled={!d.address || !d.method || !d.payment || d.quote.problems.length > 0}
           onPress={async () => {

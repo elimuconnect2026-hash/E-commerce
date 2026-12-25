@@ -4,6 +4,7 @@ export const setCurrentLang = (l: Lang) => { current = l; };
 
 /** English text is the key. Anything not listed here (for example product names) is shown unchanged. */
 const sw: Record<string, string> = {
+  'Add a delivery address before placing your order.': 'Weka anwani ya kupokelea kwanza ndipo utume oda.', 'Choose a payment method before placing your order.': 'Chagua njia ya malipo kabla ya kutuma oda.',
   // shop management
   'Manage shop': 'Simamia duka', 'Shop location': 'Duka lilipo', 'Where is your shop? (type it yourself)': 'Duka lako lipo wapi? (andika mwenyewe)', 'Save shop location': 'Hifadhi eneo la duka',
   'Shop: {address}': 'Duka: {address}', 'Product categories': 'Aina za bidhaa', 'New category name': 'Jina la aina mpya', 'Add category': 'Ongeza aina', 'Or type a new category': 'Au andika aina mpya',
