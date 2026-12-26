@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return n}});var t=r(d[0]),c=r(d[1]);function n(){return(0,c.jsx)(t.Policy,{k:"privacy_policy",title:"Privacy policy"})}},794,[819,6]);
