@@ -17,7 +17,7 @@ const sections = [['flash', 'Flash sales'], ['offers', 'Special offers'], ['best
 
 export default function Home() {
   const { ready, place, settings, cartCount, unread, refresh, session } = useStore();
-  const banner = Math.min(useWindowDimensions().width, 720) - 32;
+  const banner = useWindowDimensions().width - 32;
   const load = useLoad(async () => {
     if (!place) return null;
     const list = (args: object) => q<Product[]>(supabase.rpc('list_products', { p_location: place.marketId, p_limit: 10, ...args }));
@@ -65,7 +65,7 @@ export default function Home() {
           <Ionicons name="search" size={18} color={c.grey} /><T v="muted">Search products and brands</T>
         </Pressable>
       </SafeAreaView>
-      <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load.reload} />} contentContainerStyle={{ padding: 16, gap: 18, maxWidth: 720, width: '100%', alignSelf: 'center' }}>
+      <ScrollView refreshControl={<RefreshControl refreshing={false} onRefresh={load.reload} />} contentContainerStyle={{ padding: 16, gap: 18 }}>
         <Row>
           {session ? <View /> : <View style={{ flex: 1, flexDirection: 'row', gap: 8 }}>
             <Button title="Create account" onPress={() => router.push('/auth/register')} />
@@ -76,7 +76,7 @@ export default function Home() {
         <State {...load}>{(d) => !d ? null : <>
           {d.banners.length > 0 && <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
             {d.banners.map((b) => (
-              <Pressable key={b.id} style={{ width: banner, height: 160, backgroundColor: c.black, borderRadius: 8, overflow: 'hidden', justifyContent: 'flex-end' }}
+              <Pressable key={b.id} style={{ width: banner, height: Math.min(320, Math.max(160, banner * 0.3)), backgroundColor: c.black, borderRadius: 8, overflow: 'hidden', justifyContent: 'flex-end' }}
                 onPress={() => b.product_id ? router.push(`/product/${b.product_id}`) : router.push({ pathname: '/products', params: b.category_id ? { category: b.category_id, title: b.title } : { title: b.title } })}>
                 {b.image_url && <Image source={b.image_url} style={{ position: 'absolute', width: '100%', height: '100%', opacity: 0.7 }} contentFit="cover" />}
                 <View style={{ padding: 14 }}><T v="h2" style={{ color: c.gold }}>{b.title}</T><T style={{ color: c.white }}>{b.subtitle}</T></View>

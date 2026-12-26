@@ -101,7 +101,7 @@ export const SignInPrompt = ({ what }: { what: string }) =>
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: c.cream },
-  content: { padding: 16, gap: 12, width: '100%', maxWidth: 720, alignSelf: 'center' },
+  content: { padding: 16, gap: 12, width: '100%' },
   footer: { padding: 16, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.white, gap: 8 },
   text: { color: c.ink, fontSize: 15, lineHeight: 21 },
   h1: { fontSize: 28, lineHeight: 34, fontWeight: '700', letterSpacing: 0.3 },

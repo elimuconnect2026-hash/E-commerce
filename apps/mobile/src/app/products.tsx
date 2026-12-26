@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, View } from 'react-native';
+import { useGrid } from '../lib/useGrid';
 import { CategoryPills } from '../components/CategoryPills';
 import { Product, ProductCard } from '../components/ProductCard';
 import { Button, Empty, Row, T } from '../components/ui';
@@ -11,6 +12,7 @@ import { tr } from '../lib/i18n';
 
 const PAGE = 20;
 export default function Products() {
+  const grid = useGrid();
   const f = useLocalSearchParams<Record<string, string>>();
   const { place } = useStore();
   const [items, setItems] = useState<Product[]>([]);
@@ -39,9 +41,9 @@ export default function Products() {
         <T v="muted">{f.search ? tr('Results for “{term}”', { term: f.search }) : ' '}</T>
         <Button kind="link" icon="options-outline" title="Filters" onPress={() => router.push({ pathname: '/filters', params: f })} />
       </Row>
-      <FlatList data={items} numColumns={2} keyExtractor={(p) => p.id} columnWrapperStyle={{ gap: 10 }}
-        contentContainerStyle={{ padding: 16, gap: 10, maxWidth: 720, width: '100%', alignSelf: 'center' }}
-        renderItem={({ item }) => <ProductCard p={item} width="48.5%" />}
+      <FlatList data={items} key={grid.columns} numColumns={grid.columns} keyExtractor={(p) => p.id} columnWrapperStyle={{ gap: 10 }}
+        contentContainerStyle={{ padding: 16, gap: 10 }}
+        renderItem={({ item }) => <ProductCard p={item} width={grid.card} />}
         onEndReached={() => state === 'more' && load(items.length)} onEndReachedThreshold={0.4}
         ListEmptyComponent={state === 'end' ? <Empty icon="search-outline" title="No products match your selection." /> : undefined}
         ListFooterComponent={state === 'loading' ? <ActivityIndicator color={c.gold} /> : state !== 'end' && state !== 'more'

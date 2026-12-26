@@ -57,7 +57,7 @@ export default function ProductDetails() {
         };
         return <>
           {p.images.length ? (
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: size }}>
+            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: size, alignSelf: 'center' }}>
               {p.images.map((u: string) => (
                 <Pressable key={u} accessibilityRole="imagebutton" accessibilityLabel="Zoom image" onPress={() => setZoom(u)}>
                   <Image source={u} style={{ width: size, height: size, borderRadius: 8 }} contentFit="cover" />
