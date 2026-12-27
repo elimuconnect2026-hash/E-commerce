@@ -46,6 +46,8 @@ export default function ProductDetails() {
         const { p, reviews, related } = d;
         const sel = p.variants.find((v: any) => v.id === variant) ?? p.variants.find((v: any) => v.stock > 0) ?? p.variants[0];
         const price = sel?.price ?? p.final_price;
+        // show the photo of the chosen colour first
+        const images: string[] = sel?.image_url ? [sel.image_url, ...p.images.filter((u: string) => u !== sel.image_url)] : p.images;
         const add = async () => {
           if (!session) { router.push('/auth/login'); return false; }
           const existing = await q<any>(supabase.from('cart_items').select('quantity').eq('variant_id', sel.id).maybeSingle());
@@ -56,9 +58,9 @@ export default function ProductDetails() {
           return true;
         };
         return <>
-          {p.images.length ? (
-            <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: size, alignSelf: 'center' }}>
-              {p.images.map((u: string) => (
+          {images.length ? (
+            <ScrollView key={images[0]} horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: size, alignSelf: 'center' }}>
+              {images.map((u) => (
                 <Pressable key={u} accessibilityRole="imagebutton" accessibilityLabel="Zoom image" onPress={() => setZoom(u)}>
                   <Image source={u} style={{ width: size, height: size, borderRadius: 8 }} contentFit="cover" />
                 </Pressable>
