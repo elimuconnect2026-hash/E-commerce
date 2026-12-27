@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, Card, Chips, Empty, Input, notify, Screen, State, T } from '../components/ui';
 import { addCategory } from '../lib/addCategory';
+import { tr } from '../lib/i18n';
 import { useStore } from '../lib/store';
 import { q, supabase } from '../lib/supabase';
 import { useLoad } from '../lib/useLoad';
@@ -72,7 +73,7 @@ export default function AddProduct() {
         {colours.map((x) => (
           <Card key={x.key}>
             {x.photo && <Image source={x.photo.uri} style={{ width: 120, height: 120, borderRadius: 12, alignSelf: 'center' }} contentFit="cover" />}
-            <Input label="Colour name" value={x.name} onChangeText={(v) => edit(x.key, { name: v })} />
+            <Input label="Colour name (e.g. Black)" value={x.name} onChangeText={(v) => edit(x.key, { name: v })} />
             {d.stock && <Input label="Quantity of this colour" value={x.quantity} onChangeText={(v) => edit(x.key, { quantity: v.replace(/\D/g, '') })} keyboardType="number-pad" />}
             <Button kind="link" title="Remove colour" onPress={() => setColours((list) => list.filter((y) => y.key !== x.key))} />
           </Card>
@@ -88,8 +89,15 @@ export default function AddProduct() {
         </>}
         <Button title="Save product" onPress={async () => {
           if (!f.name.trim() || !category || !Number(f.price)) throw new Error('Enter the name, category and price.');
-          const names = colours.map((x) => x.name.trim().toLowerCase());
-          if (names.some((n) => !n) || new Set(names).size !== names.length) throw new Error('Give every colour a different name.');
+          // never block saving over colour names: number the empty and repeated ones
+          const used = new Set<string>();
+          const named = colours.map((x, i) => {
+            const base = x.name.trim() || tr('Colour {n}', { n: i + 1 });
+            let name = base;
+            for (let k = 2; used.has(name.toLowerCase()); k++) name = `${base} ${k}`;
+            used.add(name.toLowerCase());
+            return { ...x, name };
+          });
           const sku = f.sku.trim() || `HAV-${Date.now().toString(36).toUpperCase()}`;
           const product = await q<{ id: string }>(supabase.from('products').insert({
             name: f.name.trim(), brand: f.brand.trim(), description: f.description.trim(), category_id: category, subcategory_id: sub ?? null,
@@ -101,7 +109,7 @@ export default function AddProduct() {
             try { await upload(product.id, photo, 0); } catch (e: any) { problems.push(e.message); }
           }
           // the database made the first variant with the product; the other colours are added here
-          const rows: (Colour | undefined)[] = colours.length ? colours : [undefined];
+          const rows: (Colour | undefined)[] = named.length ? named : [undefined];
           for (const [i, colour] of rows.entries()) {
             const quantity = Number(colour ? colour.quantity : f.quantity);
             try {
@@ -109,7 +117,7 @@ export default function AddProduct() {
               if (colour?.photo?.base64) {
                 try { url = await upload(product.id, colour.photo, i + 1); } catch (e: any) { problems.push(`${colour.name}: ${e.message}`); }
               }
-              const change = { colour: colour?.name.trim() ?? '', image_url: url };
+              const change = { colour: colour?.name ?? '', image_url: url };
               let variantId: string | undefined;
               if (i === 0) {
                 const first = await q<{ id: string }>(supabase.from('product_variants').select('id').eq('product_id', product.id).limit(1).single());
