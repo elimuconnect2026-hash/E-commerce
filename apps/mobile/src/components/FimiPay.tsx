@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { tr } from '../lib/i18n';
+import { useStore } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import { Button, Card, Input, notify, T } from './ui';
 
@@ -17,13 +18,15 @@ export function FimiPay({ orderId, phone, onPaid }: { orderId: string; phone: st
   const [number, setNumber] = useState(phone);
   const [status, setStatus] = useState('');
   const [tries, setTries] = useState(0);
+  const { refresh } = useStore();
+  const paid = () => { refresh().catch(() => {}); onPaid(); };
 
   useEffect(() => { call({ action: 'config' }).then(setConfig).catch(() => {}); }, []);
 
   const check = async () => {
     const r = await call({ action: 'check', order_id: orderId });
     setStatus(r.status);
-    if (r.status === 'success') onPaid();
+    if (r.status === 'success') paid();
   };
   // poll for two minutes while the customer approves on their phone
   useEffect(() => {
@@ -43,7 +46,7 @@ export function FimiPay({ orderId, phone, onPaid }: { orderId: string; phone: st
         try {
           const r = await call({ action: 'start', order_id: orderId, phone: number });
           setTries(0); setStatus(r.status);
-          if (r.status === 'success') onPaid();
+          if (r.status === 'success') paid();
         } catch (e: any) { notify('Payment not started', e.message); }
       }} />
       {status === 'pending' && <T v="muted">Approve the request on your phone by entering your PIN.</T>}

@@ -9,7 +9,9 @@ import { useLoad } from '../lib/useLoad';
 
 /** Shop owner tools. The database checks permissions on every change. */
 export default function Manage() {
-  const { session, settings, reloadSettings } = useStore();
+  const { session, settings, reloadSettings, place } = useStore();
+  const [openId, setOpenId] = useState<string>();
+  const [typed, setTyped] = useState<Record<string, string>>({});
   const [address, setAddress] = useState<string>();
   const [name, setName] = useState('');
   const load = useLoad(async () => {
@@ -19,9 +21,9 @@ export default function Manage() {
     if (!catalog) return { catalog, settingsAllowed: false, categories: [], products: [] };
     const [categories, products] = await Promise.all([
       q<any[]>(supabase.from('categories').select('id,name').eq('is_active', true).order('sort').order('name')),
-      q<any[]>(supabase.from('products').select('id,name,price,currency_code,product_variants(location_inventory(quantity))').eq('is_deleted', false).order('created_at', { ascending: false }).limit(200)),
+      q<any[]>(supabase.from('products').select('id,name,price,currency_code,product_variants(id,colour,sku,location_inventory(quantity,business_location_id))').eq('is_deleted', false).order('created_at', { ascending: false }).limit(200)),
     ]);
-    return { catalog, settingsAllowed: access.permissions.includes('settings') as boolean, categories, products };
+    return { catalog, settingsAllowed: access.permissions.includes('settings') as boolean, stockAllowed: access.permissions.includes('inventory') as boolean, categories, products };
   }, [session?.user.id]);
 
   // null when the signed-in person may not see stock numbers
@@ -52,6 +54,22 @@ export default function Manage() {
           <Card key={p.id}>
             <Row><T v="bold" style={{ flex: 1 }}>{p.name}</T><T v="gold">{money(p.price, p.currency_code)}</T></Row>
             {stock(p) !== null && (stock(p) === 0 ? <T v="error">Sold out</T> : <T v="muted">{tr('In stock: {n}', { n: stock(p) })}</T>)}
+            {d.stockAllowed && place && <Button kind="outline" icon="create-outline" title="Change quantity" onPress={() => { setOpenId(openId === p.id ? undefined : p.id); setTyped({}); }} />}
+            {openId === p.id && place && <>
+              {p.product_variants.map((v: any) => {
+                const now = v.location_inventory.find((r: any) => r.business_location_id === place.marketId)?.quantity ?? 0;
+                return <Input key={v.id} label={v.colour || 'Quantity in stock'} value={typed[v.id] ?? String(now)} keyboardType="number-pad"
+                  onChangeText={(x) => setTyped((old) => ({ ...old, [v.id]: x.replace(/\D/g, '') }))} />;
+              })}
+              <Button title="Save quantities" onPress={async () => {
+                for (const v of p.product_variants) {
+                  const now = v.location_inventory.find((r: any) => r.business_location_id === place.marketId)?.quantity ?? 0;
+                  if (typed[v.id] === undefined || typed[v.id] === '' || Number(typed[v.id]) === now) continue;
+                  await q(supabase.rpc('adjust_stock', { p_variant: v.id, p_location: place.marketId, p_change: Number(typed[v.id]) - now, p_reason: 'Stock count' }));
+                }
+                setOpenId(undefined); load.reload(); notify('Saved');
+              }} />
+            </>}
             <Button kind="outline" icon="trash-outline" title="Delete product" onPress={() => confirm('Delete product', 'This product will be removed from the shop. Old orders keep their records.', () => {
               q(supabase.from('products').update({ is_deleted: true }).eq('id', p.id).select('id').single())
                 .then(() => load.reload()).catch((e) => notify('Could not complete', e.message));

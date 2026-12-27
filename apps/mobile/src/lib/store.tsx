@@ -4,6 +4,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useState 
 import { registerCurrencies } from './format';
 import { Lang, setCurrentLang } from './i18n';
 import { q, supabase } from './supabase';
+import { announcePayments } from './paymentAlerts';
 
 export type Place = { countryId: string; regionId: string; cityId: string | null; districtId: string; marketId: string; label: string };
 export type Checkout = { addressId?: string; methodId?: string; paymentId?: string; coupon: string; key?: string };
@@ -66,7 +67,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setWishlist((w.data ?? []).map((r: any) => r.product_id));
     setCartCount((cart.data ?? []).reduce((a: number, r: any) => a + r.quantity, 0));
     setUnread(n.count ?? 0);
+    await announcePayments().catch(() => {});
   }, [uid]);
+  // look for new notifications while the app is open
+  useEffect(() => {
+    if (!uid) return;
+    const timer = setInterval(() => { refresh().catch(() => {}); }, 20000);
+    return () => clearInterval(timer);
+  }, [refresh, uid]);
   useEffect(() => { refresh(); if (!uid) setCheckoutState({ coupon: '' }); }, [refresh, uid]);
 
   const value: Store = {

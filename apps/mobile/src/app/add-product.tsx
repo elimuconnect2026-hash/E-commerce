@@ -89,6 +89,10 @@ export default function AddProduct() {
         </>}
         <Button title="Save product" onPress={async () => {
           if (!f.name.trim() || !category || !Number(f.price)) throw new Error('Enter the name, category and price.');
+          if (d.stock) {
+            const empty = colours.length ? colours.findIndex((x) => x.quantity === '') : f.quantity === '' ? 0 : -1;
+            if (empty >= 0) throw new Error(colours.length ? tr('Type the quantity for colour number {n}.', { n: empty + 1 }) : 'Type the quantity in stock.');
+          }
           // never block saving over colour names: number the empty and repeated ones
           const used = new Set<string>();
           const named = colours.map((x, i) => {

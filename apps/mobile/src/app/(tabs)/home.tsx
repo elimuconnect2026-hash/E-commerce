@@ -10,6 +10,7 @@ import { Button, Empty, LangToggle, Row, State, T } from '../../components/ui';
 import { tr } from '../../lib/i18n';
 import { useStore } from '../../lib/store';
 import { q, supabase } from '../../lib/supabase';
+import { useGrid } from '../../lib/useGrid';
 import { c } from '../../lib/theme';
 import { useLoad } from '../../lib/useLoad';
 
@@ -18,17 +19,19 @@ const sections = [['flash', 'Flash sales'], ['offers', 'Special offers'], ['best
 export default function Home() {
   const { ready, place, settings, cartCount, unread, refresh, session } = useStore();
   const banner = useWindowDimensions().width - 32;
+  const grid = useGrid();
   const load = useLoad(async () => {
     if (!place) return null;
     const list = (args: object) => q<Product[]>(supabase.rpc('list_products', { p_location: place.marketId, p_limit: 10, ...args }));
     const recent: string[] = JSON.parse((await AsyncStorage.getItem('recent')) || '[]');
-    const [banners, viewed, ...rows] = await Promise.all([
+    const [banners, viewed, all, ...rows] = await Promise.all([
       q<any[]>(supabase.from('banners').select('*').eq('is_active', true).or(`business_location_id.is.null,business_location_id.eq.${place.marketId}`).order('sort')),
-      recent.length ? list({ p_ids: recent }) : Promise.resolve([]),
+      recent.length ? list({ p_ids: recent }) : Promise.resolve([] as Product[]),
+      list({ p_limit: 50 }),
       ...sections.map(([flag]) => list({ p_flag: flag })),
     ]);
     refresh();
-    return { banners, viewed: recent.map((id) => viewed.find((p) => p.id === id)).filter(Boolean) as Product[], rows };
+    return { banners, all, viewed: recent.map((id) => viewed.find((p) => p.id === id)).filter(Boolean) as Product[], rows };
   }, [place?.marketId]);
   if (!ready) return null;
   if (!place) return <Redirect href="/location" />;
@@ -49,7 +52,7 @@ export default function Home() {
   );
   return (
     <View style={{ flex: 1, backgroundColor: c.cream }}>
-      <SafeAreaView edges={['top']} style={{ backgroundColor: c.black, padding: 14, gap: 10 }}>
+      <SafeAreaView edges={['top']} style={{ backgroundColor: c.black, padding: 14, gap: 10, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
         <Row>
           <Image source={settings.logo_url || require('../../../assets/splash-icon.png')} style={{ width: 40, height: 40 }} contentFit="contain" />
           <Pressable style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Change location" onPress={() => router.push('/location')}>
@@ -76,17 +79,29 @@ export default function Home() {
         <State {...load}>{(d) => !d ? null : <>
           {d.banners.length > 0 && <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
             {d.banners.map((b) => (
-              <Pressable key={b.id} style={{ width: banner, height: Math.min(320, Math.max(160, banner * 0.3)), backgroundColor: c.black, borderRadius: 8, overflow: 'hidden', justifyContent: 'flex-end' }}
+              <Pressable key={b.id} style={{ width: banner, height: Math.min(320, Math.max(160, banner * 0.3)), backgroundColor: c.black, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-end' }}
                 onPress={() => b.product_id ? router.push(`/product/${b.product_id}`) : router.push({ pathname: '/products', params: b.category_id ? { category: b.category_id, title: b.title } : { title: b.title } })}>
                 {b.image_url && <Image source={b.image_url} style={{ position: 'absolute', width: '100%', height: '100%', opacity: 0.7 }} contentFit="cover" />}
                 <View style={{ padding: 14 }}><T v="h2" style={{ color: c.gold }}>{b.title}</T><T style={{ color: c.white }}>{b.subtitle}</T></View>
               </Pressable>
             ))}
           </ScrollView>}
+          {!d.banners.length && <View style={{ backgroundColor: c.black, borderRadius: 22, padding: 22, gap: 10, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', width: 180, height: 180, borderRadius: 90, right: -50, top: -60, backgroundColor: c.gold, opacity: 0.25 }} />
+            <T v="h1" style={{ color: c.white }}>Fashion and technology</T>
+            <T style={{ color: '#D5EEF5' }}>Delivered in Unguja, Pemba and Dar es Salaam.</T>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/products')} style={{ alignSelf: 'flex-start', backgroundColor: c.white, borderRadius: 999, paddingHorizontal: 20, minHeight: 42, justifyContent: 'center' }}>
+              <T v="bold" style={{ color: c.black }}>Shop now</T>
+            </Pressable>
+          </View>}
           <CategoryPills />
           {sections.map(([flag, title], i) => rail(title, d.rows[i], flag))}
           {rail('Recently viewed', d.viewed)}
-          {d.rows.every((r) => !r.length) && <Empty icon="storefront-outline" title="New products are coming to your area soon." />}
+          {d.all.length > 0 && <View style={{ gap: 10 }}>
+            <Row><T v="h2">All products</T><Pressable onPress={() => router.push('/products')}><T v="gold">See all</T></Pressable></Row>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{d.all.map((p) => <ProductCard key={p.id} p={p} width={grid.card} />)}</View>
+          </View>}
+          {!d.all.length && <Empty icon="storefront-outline" title="New products are coming to your area soon." />}
         </>}</State>
       </ScrollView>
     </View>

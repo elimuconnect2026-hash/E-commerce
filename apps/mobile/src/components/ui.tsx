@@ -113,7 +113,7 @@ const s = StyleSheet.create({
   btnText: { fontWeight: '700', fontSize: 15, letterSpacing: 0.5 },
   label: { fontSize: 13, color: c.grey },
   input: { backgroundColor: c.white, borderWidth: 1, borderColor: c.line, borderRadius: 23, paddingHorizontal: 16, minHeight: 46, fontSize: 15, color: c.ink },
-  card: { backgroundColor: c.white, borderRadius: 8, borderWidth: 1, borderColor: c.line, padding: 14, gap: 6 },
+  card: { backgroundColor: c.white, borderRadius: 18, borderWidth: 1, borderColor: c.line, padding: 16, gap: 8, boxShadow: '0 4px 14px rgba(20,86,110,0.07)' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderColor: c.line, backgroundColor: c.white, borderRadius: 20, paddingHorizontal: 14, minHeight: 38, justifyContent: 'center' },
