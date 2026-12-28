@@ -7,7 +7,7 @@ import { q, supabase } from './supabase';
 import { announcePayments } from './paymentAlerts';
 
 export type Place = { countryId: string; regionId: string; cityId: string | null; districtId: string; marketId: string; label: string };
-export type Checkout = { addressId?: string; methodId?: string; paymentId?: string; coupon: string; key?: string };
+export type Checkout = { addressId?: string; methodId?: string; pickup?: boolean; paymentId?: string; coupon: string; key?: string };
 type Store = {
   lang: Lang; setLang: (l: Lang) => void;
   ready: boolean; session: Session | null; place: Place | null; setPlace: (p: Place) => Promise<void>;

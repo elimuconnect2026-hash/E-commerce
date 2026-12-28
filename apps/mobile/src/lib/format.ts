@@ -11,3 +11,7 @@ export function money(amount: number | string | null | undefined, code: string) 
 }
 export const label = (s: string) => tr(s.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase()));
 export const day = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** A pick-up order is "shipped" when it waits at the shop and "delivered" once collected. */
+export const statusLabel = (status: string, pickup?: boolean) =>
+  pickup && status === 'shipped' ? tr('Ready for pickup') : pickup && status === 'delivered' ? tr('Collected') : label(status);

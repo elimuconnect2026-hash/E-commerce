@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { FimiPay } from '../../components/FimiPay';
 import { Summary } from '../../components/Summary';
 import { Button, Card, confirm, Input, notify, Row, Screen, State, T } from '../../components/ui';
-import { day, label, money } from '../../lib/format';
+import { day, label, money, statusLabel } from '../../lib/format';
 import { q, supabase } from '../../lib/supabase';
 import { useLoad } from '../../lib/useLoad';
 import { tr } from '../../lib/i18n';
@@ -18,13 +18,14 @@ export default function OrderDetails() {
         const a = o.shipping_address;
         const open = !['delivered', 'cancelled', 'refunded'].includes(o.status);
         return <>
-          <Card><Row><T v="h2">{tr('Order #{n}', { n: o.order_no })}</T><T v="gold">{label(o.status)}</T></Row><T v="muted">{tr('Placed {date}', { date: day(o.created_at) })}</T></Card>
+          <Card><Row><T v="h2">{tr('Order #{n}', { n: o.order_no })}</T><T v="gold">{statusLabel(o.status, a.pickup)}</T></Row><T v="muted">{tr('Placed {date}', { date: day(o.created_at) })}</T></Card>
           <Button title="Track order" icon="locate-outline" onPress={() => router.push(`/track/${o.id}`)} />
           <Card><T v="h2">Items</T>{o.order_items.map((i: any) => (
             <Row key={i.id}><T style={{ flex: 1 }} >{i.quantity} × {i.product_name}{i.variant_label ? ` (${i.variant_label})` : ''}</T><T>{money(i.line_total, o.currency_code)}</T></Row>
           ))}</Card>
           <Summary q={{ currency: o.currency_code, subtotal: o.subtotal, discount: o.discount, delivery_fee: o.delivery_fee, total: o.total }} />
-          <Card><T v="h2">{tr('Delivery · {name}', { name: o.delivery_method_name })}</T><T>{a.recipient} · {a.phone}</T><T v="muted">{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}</T></Card>
+          {a.pickup ? <Card><T v="h2">Pick up at the shop</T><T>{a.recipient} · {a.phone}</T><T v="muted">{a.street || tr('Contact us for the shop location.')}</T></Card>
+            : <Card><T v="h2">{tr('Delivery · {name}', { name: o.delivery_method_name })}</T><T>{a.recipient} · {a.phone}</T><T v="muted">{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}</T></Card>}
           <Card>
             <T v="h2">{tr('Payment · {name}', { name: o.payment_methods?.name ?? label(o.payment_kind) })}</T>
             <T>{tr('Status: {status}', { status: o.payment_status === 'submitted' ? tr('Awaiting verification') : label(o.payment_status) })}</T>

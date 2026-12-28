@@ -81,14 +81,17 @@ export function OrderDetail() {
   const run = (fn: string, args: object) => act(async () => { await q(supabase.rpc(fn, args)); await load.reload(); });
   const a = o.shipping_address;
   const open = !['delivered', 'cancelled', 'refunded'].includes(o.status);
+  const pickup = !!a.pickup;
+  const steps = pickup && o.status === 'shipped' ? ['delivered'] : next[o.status] ?? [];
+  const stepName = (s: string) => (pickup && s === 'shipped' ? 'ready for pickup' : pickup && s === 'delivered' ? 'collected' : nice(s));
   return <>
     <div className="row noprint"><Link to="/orders">← All orders</Link><button className="ghost" onClick={() => window.print()}>Print</button></div>
-    <h1>Order #{o.order_no} <span className="pill">{nice(o.status)}</span></h1>
+    <h1>Order #{o.order_no} <span className="pill">{stepName(o.status)}</span></h1>
     {o.cancel_requested_at && open && <p className="error">The customer asked to cancel: {o.cancel_reason || 'no reason given'}</p>}
     <div className="stats">
       <div className="card">Customer<div>{a.recipient}<br />{a.phone}</div></div>
-      <div className="card">Deliver to<div>{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}<br /><span className="muted">{a.notes}</span>
-        {a.latitude != null && a.longitude != null && <><br /><a href={`https://www.google.com/maps?q=${a.latitude},${a.longitude}`} target="_blank" rel="noreferrer">Open customer pin in Maps</a></>}</div></div>
+      {pickup ? <div className="card">Pick up at shop<div>The customer will collect this order. No delivery needed.</div></div> : <div className="card">Deliver to<div>{[a.street, a.area, a.district, a.region, a.country].filter(Boolean).join(', ')}<br /><span className="muted">{a.notes}</span>
+        {a.latitude != null && a.longitude != null && <><br /><a href={`https://www.google.com/maps?q=${a.latitude},${a.longitude}`} target="_blank" rel="noreferrer">Open customer pin in Maps</a></>}</div></div>}
       <div className="card">{o.delivery_method_name}<div>{o.estimated_min} – {o.estimated_max}<br /><span className="muted">{o.delivery_note}</span></div></div>
     </div>
     <div className="card scroll"><table><thead><tr><th>Item</th><th>SKU</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>
@@ -96,11 +99,11 @@ export function OrderDetail() {
     </tbody></table>
       <p>Subtotal {money(o.subtotal, o.currency_code)} · Discount {money(o.discount, o.currency_code)} · Delivery {money(o.delivery_fee, o.currency_code)} · <b>Total {money(o.total, o.currency_code)}</b></p></div>
     <div className="card noprint"><h2 style={{ marginTop: 0 }}>Fulfilment</h2>
-      <div className="row">{(next[o.status] ?? []).map((s) => <button key={s} className={s === 'cancelled' ? 'ghost' : ''} onClick={() => {
-        const note = s === 'delivered' ? window.prompt('Delivery confirmation: who received it?') : s === 'cancelled' ? window.prompt('Reason for cancelling') : '';
+      <div className="row">{steps.map((s) => <button key={s} className={s === 'cancelled' ? 'ghost' : ''} onClick={() => {
+        const note = s === 'delivered' ? window.prompt(pickup ? 'Who collected the order?' : 'Delivery confirmation: who received it?') : s === 'cancelled' ? window.prompt('Reason for cancelling') : '';
         if (note !== null) run('update_order_status', { p_order: o.id, p_status: s, p_note: note });
-      }}>Mark {nice(s)}</button>)}</div>
-      {open && <label style={{ maxWidth: 300 }}>Delivery person
+      }}>Mark {stepName(s)}</button>)}</div>
+      {open && !pickup && <label style={{ maxWidth: 300 }}>Delivery person
         <select value={o.delivery_user_id ?? ''} onChange={(e) => run('assign_delivery', { p_order: o.id, p_user: e.target.value || null })}>
           <option value="">Not assigned</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}</select></label>}
     </div>
